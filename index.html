@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>7B人員基本資料管理系統｜主管體驗版</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f7fa;color:#263746;font-family:Arial,"Microsoft JhengHei",sans-serif}
+header{background:linear-gradient(110deg,#244f70,#397da5);color:white;padding:24px max(18px,calc((100% - 1100px)/2))}
+header h1{margin:0 0 6px;font-size:24px}header p{margin:0;font-size:13px;color:#e5eff5}
+main{max-width:1100px;margin:22px auto;padding:0 16px}.notice{background:#fff6e5;border:1px solid #ead6aa;border-radius:10px;padding:12px;margin-bottom:14px;font-size:13px}
+.roles{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}button{cursor:pointer;border:0;border-radius:8px;padding:10px 14px;font-weight:600}.role{background:white;border:1px solid #d6e0e7;color:#30495b}.role.active,.primary{background:#285f86;color:white}
+.layout{display:grid;grid-template-columns:205px 1fr;gap:14px}.side,.panel{background:white;border:1px solid #dce5eb;border-radius:13px;padding:15px;min-width:0}
+.nav{display:block;width:100%;text-align:left;background:white;color:#30495b;margin:3px 0}.nav.active{background:#eaf3f9;color:#285f86}
+h2{margin:0 0 5px;font-size:20px}.muted{color:#70808c;font-size:13px;margin-bottom:16px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px}.field label{font-size:13px;color:#536776}.field input,.field select{width:100%;padding:10px;border:1px solid #cbd8e1;border-radius:8px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:17px}.soft{background:#eaf3f9;color:#285f86}.gold{background:#f4eee3;color:#775c30}
+table{width:100%;border-collapse:collapse;min-width:600px;font-size:13px}th,td{text-align:left;padding:10px;border-bottom:1px solid #e0e7ec}th{background:#f4f8fa}.tablewrap{overflow:auto;border:1px solid #e0e7ec;border-radius:9px}
+.stats{display:flex;gap:10px;margin:12px 0}.stat{background:#f2f7fa;padding:12px;border-radius:9px;flex:1}.stat b{display:block;color:#285f86;font-size:22px}.section{border-top:1px solid #e0e7ec;margin-top:18px;padding-top:14px}.record{border:1px solid #e0e7ec;border-radius:9px;padding:12px;margin:9px 0}
+@media(max-width:720px){.layout{grid-template-columns:1fr}.side{display:flex;overflow:auto;gap:5px}.nav{white-space:nowrap;width:auto}.grid{grid-template-columns:1fr}.stats{flex-wrap:wrap}header h1{font-size:20px}}
+</style></head><body>
+<header><h1>7B 人員基本資料管理系統</h1><p>主管審閱體驗版｜一般人員與管理者操作展示</p></header>
+<main><div class="notice">此版本僅供功能討論，請勿輸入真實員工個資。這是前端示範，尚未連接正式帳號、資料庫或跨裝置同步。</div>
+<div class="roles"><button class="role active" id="u" onclick="setRole('user')">一般人員體驗</button><button class="role" id="a" onclick="setRole('admin')">管理者體驗</button></div>
+<div class="layout"><aside class="side" id="nav"></aside><section class="panel" id="view"></section></div></main>
+<script>
+const people=[{id:'A001',name:'林怡君',level:'N2',title:'護理師',hire:'2021-08-01',status:'在職',annual:'尚未確認',phone:'09xx-xxx-123',society:'示範會員001',tainan:'示範會員101',school:'南部護理大學',dept:'護理系',degree:'學士',work:'佳里奇美醫院／7B／護理師／2021-08-01至今',license:'護理字第000001號',acls:'尚未取得',teacher:'尚未取得'},
+{id:'A002',name:'陳思妤',level:'N1',title:'護理師',hire:'2023-03-01',status:'在職',annual:'已確認',phone:'09xx-xxx-456',society:'示範會員002',tainan:'示範會員102',school:'示範科技大學',dept:'護理系',degree:'學士',work:'佳里奇美醫院／7B／護理師／2023-03-01至今',license:'護理字第000002號',acls:'尚未取得',teacher:'尚未取得'}];
+let role='user',page='profile';
+const userNav=[['profile','個人基本資料'],['education','學歷與工作經歷'],['cert','證照資料'],['annual','年度資料確認']];
+const adminNav=[['roster','人員清冊'],['movement','人員異動管理'],['progress','年度確認進度'],['export','Excel／清冊匯出']];
+function setRole(r){role=r;page=r==='user'?'profile':'roster';document.getElementById('u').classList.toggle('active',r==='user');document.getElementById('a').classList.toggle('active',r==='admin');draw()}
+function go(p){page=p;draw()}
+function draw(){let nav=role==='user'?userNav:adminNav;document.getElementById('nav').innerHTML=nav.map(x=>`<button class="nav ${page===x[0]?'active':''}" onclick="go('${x[0]}')">${x[1]}</button>`).join('');
+let p=people[0],v='';
+const field=(label,val,type='text')=>`<div class="field"><label>${label}</label><input type="${type}" value="${val||''}"></div>`;
+if(page==='profile')v=`<h2>個人基本資料</h2><div class="muted">示範帳號 A001｜一般人員僅體驗個人資料操作</div><div class="grid">${field('人事號',p.id)}${field('中文姓名',p.name)}${field('層級',p.level)}${field('職稱',p.title)}${field('到職日',p.hire,'date')}${field('人員狀態',p.status)}${field('聯絡電話',p.phone)}${field('護理學會會員號',p.society)}${field('大台南會員號',p.tainan)}</div><div class="actions"><button class="primary" onclick="alert('展示版暫存流程示意')">暫存資料</button><button class="soft" onclick="alert('展示版 PDF 預覽流程示意')">PDF 預覽</button><button class="gold" onclick="alert('展示版確認送出流程示意')">確認送出</button></div>`;
+if(page==='education')v=`<h2>學歷與工作經歷</h2><div class="muted">學歷由最高學位開始；工作經歷由最近一筆開始。</div><div class="section"><h3>學歷資料</h3><div class="record"><div class="grid">${field('學校',p.school)}${field('科系',p.dept)}${field('學位',p.degree)}${field('學制','四技')}${field('入學年月','2012-09','month')}${field('畢業年月','2016-06','month')}</div></div><button class="soft" onclick="alert('正式版可新增最多三筆學歷')">＋ 新增學歷</button></div><div class="section"><h3>工作經歷</h3><div class="record">${p.work}</div><button class="soft" onclick="alert('正式版新增經歷會加在清單最下方')">＋ 新增工作經歷</button><p class="muted">年資依工作區間計算；現職以結束日期留白判斷。</p></div>`;
+if(page==='cert')v=`<h2>證照資料</h2><div class="muted">ACLS 與臨床教師可選擇尚未取得或已取得。</div><div class="grid">${field('護理師證書號碼',p.license)}<div class="field"><label>ACLS</label><select><option>尚未取得</option><option>已取得</option></select></div><div class="field"><label>臨床教師</label><select><option>尚未取得</option><option>已取得</option></select></div>${field('其他證照','示範證照')}</div><div class="actions"><button class="primary" onclick="alert('證照暫存流程示意')">暫存資料</button></div>`;
+if(page==='annual')v=`<h2>年度資料確認</h2><div class="muted">每年確認所有個人資料；平時異動不會自動完成年度確認。</div><div class="stats"><div class="stat"><b>${p.annual}</b>年度確認狀態</div><div class="stat"><b>2026</b>示範年度</div><div class="stat"><b>1/1–1/31</b>示範期間</div></div><button class="primary" onclick="alert('年度確認流程示意')">確認資料無誤</button>`;
+if(page==='roster')v=`<h2>人員清冊</h2><div class="muted">管理者檢視示範人員；正式版應由後端執行權限控管。</div><div class="stats"><div class="stat"><b>2</b>示範人數</div><div class="stat"><b>2</b>在職人員</div><div class="stat"><b>1</b>已完成年度確認</div></div><div class="tablewrap"><table><tr><th>人事號</th><th>姓名</th><th>層級</th><th>職稱</th><th>到職日</th><th>狀態</th><th>年度確認</th></tr>${people.map(x=>`<tr><td>${x.id}</td><td>${x.name}</td><td>${x.level}</td><td>${x.title}</td><td>${x.hire}</td><td>${x.status}</td><td>${x.annual}</td></tr>`).join('')}</table></div>`;
+if(page==='movement')v=`<h2>人員異動管理</h2><div class="muted">示範調入、調出、離職資料管理流程。</div><div class="grid"><div class="field"><label>選擇人員</label><select><option>A001｜林怡君</option><option>A002｜陳思妤</option></select></div><div class="field"><label>異動類型</label><select><option>調入</option><option>調出</option><option>離職</option></select></div>${field('異動日期','','date')}${field('調入／調出單位','')}</div><p class="muted">正式版保留異動歷史，不直接刪除人員紀錄。</p><button class="primary" onclick="alert('異動流程示意')">暫存異動</button>`;
+if(page==='progress')v=`<h2>年度確認進度</h2><div class="muted">管理者追蹤年度資料確認情形。</div><div class="tablewrap"><table><tr><th>人事號</th><th>姓名</th><th>層級</th><th>確認狀態</th></tr>${people.map(x=>`<tr><td>${x.id}</td><td>${x.name}</td><td>${x.level}</td><td>${x.annual}</td></tr>`).join('')}</table></div>`;
+if(page==='export')v=`<h2>Excel／清冊匯出</h2><div class="muted">管理者匯出示範清冊；正式版再依確認欄位產生完整單一工作表 Excel。</div><button class="primary" onclick="csv()">下載示範清冊 CSV（Excel 可開啟）</button>`;
+document.getElementById('view').innerHTML=v}
+function csv(){let rows=[['人事號','姓名','層級','職稱','到職日','狀態','年度確認'],...people.map(x=>[x.id,x.name,x.level,x.title,x.hire,x.status,x.annual])];let s='\ufeff'+rows.map(r=>r.map(x=>'"'+x+'"').join(',')).join('\r\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/csv;charset=utf-8'}));a.download='7B_示範清冊.csv';a.click()}
+draw();
+</script></body></html>
