@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>7B 人員基本資料管理系統｜主管體驗版</title>
+<style>
+:root{--navy:#214d6b;--blue:#347da5;--ink:#263746;--muted:#6d7f8d;--line:#dce5eb;--bg:#f3f7fa;--pale:#eaf3f8;--gold:#8b6a32;--green:#237a58;--red:#b44747}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Microsoft JhengHei",sans-serif}
+header{background:linear-gradient(110deg,#204963,#397da5);color:#fff;padding:20px max(16px,calc((100% - 1240px)/2))}
+header h1{font-size:23px;margin:0 0 5px}header p{font-size:13px;margin:0;color:#e4eef4}
+main{max-width:1240px;margin:20px auto;padding:0 16px}.notice{background:#fff6e5;border:1px solid #ead6aa;border-radius:10px;padding:11px 13px;margin-bottom:14px;font-size:13px;line-height:1.6}
+.hidden{display:none!important}.loginbox{max-width:440px;margin:34px auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:0 8px 24px #23445a12}
+.loginbox h2{margin:0 0 8px}.loginbox .field{margin:13px 0}.loginbox input,.field input,.field select,.field textarea{width:100%;padding:10px;border:1px solid #cbd8e1;border-radius:8px;background:#fff;color:var(--ink);font:inherit;min-width:0}.field textarea{min-height:75px;resize:vertical}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}.field label{font-size:13px;color:#536776}.req{color:var(--red);font-weight:bold}.hint{font-size:12px;color:var(--muted);line-height:1.5}.btn{cursor:pointer;border:0;border-radius:8px;padding:10px 14px;font-weight:650;font-size:14px}.primary{background:var(--navy);color:#fff}.soft{background:var(--pale);color:var(--navy)}.gold{background:#f4eee3;color:var(--gold)}.danger{background:#fbeeee;color:var(--red)}.small{padding:7px 10px;font-size:12px}
+.layout{display:grid;grid-template-columns:210px minmax(0,1fr);gap:14px}.side,.panel{background:#fff;border:1px solid var(--line);border-radius:13px;padding:15px;min-width:0}
+.side{align-self:start}.nav{display:block;width:100%;text-align:left;background:#fff;color:#30495b;margin:3px 0;padding:10px;border-radius:8px}.nav.active{background:var(--pale);color:var(--navy)}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:13px}.userpill{font-size:12px;background:#eaf3f8;color:var(--navy);padding:7px 10px;border-radius:20px}
+h2{margin:0 0 6px;font-size:20px}h3{font-size:16px;margin:0 0 10px}.muted{color:var(--muted);font-size:13px;line-height:1.6;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:17px}.section{border-top:1px solid var(--line);margin-top:18px;padding-top:15px}.record{border:1px solid var(--line);border-radius:10px;padding:13px;margin:10px 0;background:#fcfdfe}.recordhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:11px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:14px 0}.stat{background:#f2f7fa;padding:13px;border-radius:10px;min-width:0}.stat b{display:block;color:var(--navy);font-size:25px;margin-bottom:4px}.stat span{font-size:12px;color:var(--muted)}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:9px;margin-top:12px}table{width:100%;border-collapse:collapse;min-width:680px;font-size:13px}th,td{text-align:left;padding:10px;border-bottom:1px solid #e0e7ec;vertical-align:top}th{background:#f4f8fa;white-space:nowrap}
+.barrow{display:grid;grid-template-columns:50px minmax(60px,1fr) 45px;gap:10px;align-items:center;margin:10px 0;font-size:13px}.bar{height:10px;background:#e7eef2;border-radius:20px;overflow:hidden}.bar>i{display:block;height:100%;background:#3986c8;border-radius:20px}
+.cert-expiring td{color:var(--red);font-weight:700}.cert-expired td{color:#2563eb;font-weight:700}.badge{display:inline-block;padding:4px 8px;border-radius:20px;background:#edf4f7;color:#34596e;font-size:12px}.error{color:var(--red);font-size:12px;margin-top:4px}.success{color:var(--green);font-size:13px}.checkline{display:flex;align-items:center;gap:8px;font-size:13px}.checkline input{width:auto}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.side{display:flex;overflow-x:auto;gap:5px;padding:8px}.nav{white-space:nowrap;width:auto;flex:0 0 auto}.grid,.grid3{grid-template-columns:1fr}header h1{font-size:20px}.panel{padding:13px}.loginbox{margin:18px auto}}
+@media print{header,.notice,.side,.topbar,.actions,.btn{display:none!important}body{background:#fff}.layout{display:block}.panel{border:0}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+<header><h1>7B 人員基本資料管理系統</h1><p>主管審閱體驗版｜一般人員與管理者操作展示</p></header>
+<main>
+<div class="notice">展示版請使用假資料。登入帳號僅供角色流程體驗，資料暫存於目前瀏覽器；尚未連接正式資料庫、機構身分驗證或跨裝置同步。請勿輸入真實員工個資。</div>
+<section id="login" class="loginbox">
+<h2>系統登入</h2><p class="muted">請使用展示帳號體驗不同角色。</p>
+<div class="field"><label>登入帳號</label><input id="loginId" autocomplete="username" placeholder="例如 A001 或 ADMIN"></div>
+<div class="field"><label>密碼</label><input id="loginPw" type="password" autocomplete="current-password" placeholder="請輸入展示密碼"></div>
+<div id="loginError" class="error"></div>
+<button class="btn primary" style="width:100%;margin-top:12px" onclick="login()">登入</button>
+<div class="section hint"><b>展示帳號</b><br>一般人員：A001／1234、A002／1234<br>管理者：ADMIN／1234</div>
+</section>
+<section id="app" class="hidden">
+<div class="topbar"><span class="userpill" id="who"></span><button class="btn soft small" onclick="logout()">登出</button></div>
+<div class="layout"><aside class="side" id="nav"></aside><section class="panel" id="view"></section></div>
+</section>
+</main>
+<script>
+const STORAGE_KEY='7b_personnel_demo_v2';
+const seed=[
+{id:'A001',name:'林怡君',level:'N2',title:'護理師',hire:'2021-08-01',status:'在職',annual:'尚未確認',phone:'09xx-xxx-123',society:'示範會員001',tainan:'示範會員101',email:'demo1@example.com',emergencyName:'林先生',emergencyRelation:'家人',emergencyPhone:'09xx-xxx-111',
+education:[{system:'一般大學',degree:'學士',school:'南部護理大學',department:'護理系',start:'2017-09',end:'2021-06',state:'畢業'}],
+work:[{institution:'佳里奇美醫院',department:'7B',title:'護理師',start:'2021-08-01',end:''},{institution:'示範區域醫院',department:'外科病房',title:'護理師',start:'2018-07-01',end:'2021-07-31'}],
+nurseLicense:{number:'護理字第000001號',date:'2021-07-01'},acls:{status:'尚未取得',start:'',end:''},teacher:{status:'尚未取得',start:'',end:''},otherCerts:[],skills:['傷口照護','臨床教學'],movements:[]},
+{id:'A002',name:'陳思妤',level:'N1',title:'護理師',hire:'2023-03-01',status:'在職',annual:'已確認',phone:'09xx-xxx-456',society:'示範會員002',tainan:'示範會員102',email:'demo2@example.com',emergencyName:'陳小姐',emergencyRelation:'家人',emergencyPhone:'09xx-xxx-222',
+education:[{system:'四技',degree:'學士',school:'示範科技大學',department:'護理系',start:'2019-09',end:'2023-06',state:'畢業'}],
+work:[{institution:'佳里奇美醫院',department:'7B',title:'護理師',start:'2023-03-01',end:''}],
+nurseLicense:{number:'護理字第000002號',date:'2023-07-01'},acls:{status:'已取得',start:'2024-06-01',end:'2026-06-01'},teacher:{status:'尚未取得',start:'',end:''},otherCerts:[],skills:['CPR教學'],movements:[]}
+];
+let db=loadDB(),currentId='',role='user',page='profile',selectedStatsYear=new Date().getFullYear();
+function loadDB(){try{const x=JSON.parse(localStorage.getItem(STORAGE_KEY));if(x&&Array.isArray(x.people))return x}catch(e){}return {people:JSON.parse(JSON.stringify(seed)),annualYear:'2026',annualStart:'2026-01-01',annualEnd:'2026-01-31',logs:[]}}
+function persist(){localStorage.setItem(STORAGE_KEY,JSON.stringify(db))}
+function person(){return db.people.find(x=>x.id===currentId)||db.people[0]}
+function login(){const id=document.getElementById('loginId').value.trim().toUpperCase(),pw=document.getElementById('loginPw').value;document.getElementById('loginError').textContent='';
+if(pw!=='1234'||!(id==='ADMIN'||db.people.some(p=>p.id===id&&p.accountDisabled!==true))){document.getElementById('loginError').textContent='帳號或密碼錯誤，請使用上方展示帳號。';return}
+role=id==='ADMIN'?'admin':'user';currentId=role==='admin'?(db.people[0]?.id||''):id;document.getElementById('login').classList.add('hidden');document.getElementById('app').classList.remove('hidden');page=role==='admin'?'dashboard':'profile';draw()}
+function logout(){document.getElementById('app').classList.add('hidden');document.getElementById('login').classList.remove('hidden');document.getElementById('loginPw').value=''}
+const userNav=[['profile','個人基本資料'],['education','學歷與工作經歷'],['cert','證照與專長'],['annual','年度資料確認']];
+const adminNav=[['dashboard','人力管理總覽'],['movement','人員異動管理'],['progress','年度確認進度'],['accounts','帳號權限管理'],['logs','操作紀錄'],['export','Excel／清冊匯出']];
+function go(p){captureDraft();page=p;draw()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function val(id){return document.getElementById(id)?.value?.trim()||''}
+function field(label,id,value='',type='text',required=false,extra=''){return `<div class="field"><label>${label}${required?' <span class="req">*</span>':''}</label><input id="${id}" type="${type}" value="${esc(value)}" ${required?'required':''} ${extra}></div>`}
+function selectField(label,id,opts,value='',required=false,onchange=''){return `<div class="field"><label>${label}${required?' <span class="req">*</span>':''}</label><select id="${id}" ${required?'required':''} ${onchange?`onchange="${onchange}"`:''}>${opts.map(o=>`<option ${o===value?'selected':''}>${esc(o)}</option>`).join('')}</select></div>`}
+function totalYears(p){return yearsFromRanges(p.work||[])}
+function yearsFromRanges(rows){let ranges=rows.filter(x=>x.start).map(x=>[new Date(x.start+'T00:00:00').getTime(),new Date((x.end||today())+'T00:00:00').getTime()]).filter(x=>Number.isFinite(x[0])&&Number.isFinite(x[1])&&x[1]>=x[0]).sort((a,b)=>a[0]-b[0]);if(!ranges.length)return 0;let total=0,s=ranges[0][0],e=ranges[0][1];for(let i=1;i<ranges.length;i++){if(ranges[i][0]<=e+86400000)e=Math.max(e,ranges[i][1]);else{total+=e-s+86400000;s=ranges[i][0];e=ranges[i][1]}}total+=e-s+86400000;return Math.round(total/86400000/365.2425*10)/10}
+function today(){return new Date().toISOString().slice(0,10)}
+function hospitalYears(p){const active=(p.work||[]).filter(w=>!w.end&&(w.institution||'').includes('佳里奇美醫院'));if(active.length!==1)return null;return yearsFromRanges([active[0]])}
+function fmtYears(n){return n===null?'需確認':n.toFixed(1)+' 年'}
+function dateDiffYears(start,end){if(!start||!end)return '—';const a=new Date(start+'T00:00:00'),b=new Date(end+'T00:00:00');if(b<a)return '日期錯誤';return (((b-a)/86400000)/365.2425).toFixed(1)+' 年'}
+function employedAtYearEnd(p,date){
+ if(p.hire&&p.hire>date)return false;
+ const all=(p.movements||[]).slice().sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+ if(!all.length)return !['離職','調出'].includes(p.status);
+ const prior=all.filter(m=>m.date&&m.date<=date);
+ if(!prior.length)return true;
+ let employed=true;
+ for(const m of prior){if(m.type==='離職'||m.type==='調出')employed=false;else if(m.type==='新進'||m.type==='調入')employed=true;}
+ return employed;
+}
+function certValidAt(c,asOf){return c&&c.status==='已取得'&&c.start&&c.end&&c.start<=asOf&&c.end>=asOf}
+function expiringNextYear(c,year){return c&&c.status==='已取得'&&c.end&&new Date(c.end+'T00:00:00').getFullYear()===year+1}
+
+function captureDraft(){
+ const p=person(); if(!p)return;
+ if(page==='profile'&&document.getElementById('f_name')){
+  Object.assign(p,{name:val('f_name'),level:val('f_level'),title:val('f_title'),hire:val('f_hire'),status:val('f_status'),phone:val('f_phone'),email:val('f_email'),society:val('f_society'),tainan:val('f_tainan'),emergencyName:val('f_emergency'),emergencyRelation:val('f_relation'),emergencyPhone:val('f_emergencyPhone')});
+ }
+ if(page==='education'&&document.getElementById('eduList')){
+  p.education=[...document.querySelectorAll('#eduList .record')].map(r=>({system:r.querySelector('select')?.value||'',degree:r.querySelector('.degree')?.value||'',school:r.querySelector('.school')?.value||'',department:r.querySelector('.department')?.value||'',start:r.querySelector('.start')?.value||'',end:r.querySelector('.end')?.value||'',state:r.querySelector('.state')?.value||''}));
+  p.work=[...document.querySelectorAll('#workList .record')].map(r=>({institution:r.querySelector('.institution')?.value||'',department:r.querySelector('.department')?.value||'',title:r.querySelector('.title')?.value||'',start:r.querySelector('.start')?.value||'',end:r.querySelector('.end')?.value||''}));
+ }
+ if(page==='cert'&&document.getElementById('licenseNo')){
+  const as=val('aclsStatus'),ts=val('teacherStatus');
+  p.nurseLicense={number:val('licenseNo'),date:val('licenseDate')};
+  p.acls={status:as,start:as==='已取得'?val('aclsStart'):'',end:as==='已取得'?val('aclsEnd'):''};
+  p.teacher={status:ts,start:ts==='已取得'?val('teacherStart'):'',end:ts==='已取得'?val('teacherEnd'):''};
+  p.otherCerts=[...document.querySelectorAll('#otherCerts .record')].map(r=>({name:r.querySelector('.name')?.value||'',date:r.querySelector('.date')?.value||'',end:r.querySelector('.end')?.value||'',note:r.querySelector('.note')?.value||''}));
+  p.skills=[...document.querySelectorAll('#skills .skill')].map(x=>x.value);
+ }
+ persist();
+}
+
+function draw(){if(role==='admin'&&['profile','education','cert','annual'].includes(page))page='dashboard';if(role==='admin'&&page==='roster')page='dashboard';const nav=role==='user'?userNav:adminNav;document.getElementById('who').textContent=(role==='admin'?'管理者':'一般人員')+'｜'+(role==='admin'?'ADMIN':currentId);document.getElementById('nav').innerHTML=nav.map(x=>`<button class="btn nav ${page===x[0]?'active':''}" onclick="go('${x[0]}')">${x[1]}</button>`).join('');
+let p=person(),v='';
+if(page==='profile')v=profileHTML(p);
+if(page==='education')v=educationHTML(p);
+if(page==='cert')v=certHTML(p);
+if(page==='annual')v=annualHTML(p);
+if(page==='roster'||page==='dashboard')v=rosterHTML();
+if(page==='accounts')v=accountsHTML();
+if(page==='logs')v=logsHTML();
+if(page==='movement')v=movementHTML();
+if(page==='progress')v=progressHTML();
+if(page==='export')v=exportHTML();
+document.getElementById('view').innerHTML=v;
+if(page==='education'){renderEdu(p);renderWork(p)}
+if(page==='cert'){renderOtherCerts(p);renderSkills(p)}
+if(page==='roster'||page==='dashboard'){/* 人力管理總覽 */}
+if(page==='movement')syncMovementFields();
+}
+function profileHTML(p){return `<h2>個人基本資料</h2><p class="muted">標示 <span class="req">*</span> 為必填欄位。修改後請按「暫存資料」保存於此瀏覽器。</p>
+<div class="grid">${field('人事號','f_id',p.id,'text',true,'readonly')}${field('中文姓名','f_name',p.name,'text',true)}${selectField('層級','f_level',['N','N1','N2','N3','N4'],p.level,true)}${field('職稱','f_title',p.title,'text',true)}${field('到職日','f_hire',p.hire,'date',true)}${selectField('人員狀態','f_status',['在職','調入','調出','離職','育嬰留停'],p.status,true)}${field('聯絡電話','f_phone',p.phone)}${field('電子郵件','f_email',p.email)}${field('護理學會會員號','f_society',p.society)}${field('大台南會員號','f_tainan',p.tainan)}${field('緊急聯絡人','f_emergency',p.emergencyName)}${field('關係','f_relation',p.emergencyRelation)}${field('緊急聯絡電話','f_emergencyPhone',p.emergencyPhone)}</div>
+<div class="section"><h3>年資概況</h3><div class="stats"><div class="stat"><b>${fmtYears(totalYears(p))}</b><span>總年資（依工作經歷區間合併計算）</span></div><div class="stat"><b>${fmtYears(hospitalYears(p))}</b><span>本院年資（依唯一一筆現職工作經歷計算）</span></div></div><p class="hint">若有多筆工作經歷未填離職日，系統會顯示「需確認」，避免錯誤計算本院年資。</p></div>
+<div class="actions"><button class="btn primary" onclick="saveProfile()">暫存資料</button><button class="btn soft" onclick="previewPDF()">PDF 預覽／列印</button></div>`}
+function saveProfile(){const p=person();if(!val('f_name')||!val('f_level')||!val('f_title')||!val('f_hire')){alert('請先完成姓名、層級、職稱及到職日等必填欄位。');return}Object.assign(p,{name:val('f_name'),level:val('f_level'),title:val('f_title'),hire:val('f_hire'),status:val('f_status'),phone:val('f_phone'),email:val('f_email'),society:val('f_society'),tainan:val('f_tainan'),emergencyName:val('f_emergency'),emergencyRelation:val('f_relation'),emergencyPhone:val('f_emergencyPhone')});persist();log('更新基本資料',p.id);alert('基本資料已暫存於此瀏覽器。');draw()}
+function educationHTML(p){return `<h2>學歷與工作經歷</h2><p class="muted">學歷最多三筆，請由最高學歷開始；工作經歷依最近至最早排列。新增工作經歷會加在清單最下方。切換頁面不會清空已暫存資料。</p>
+<div class="section"><h3>學歷資料</h3><div id="eduList"></div><button class="btn soft" onclick="addEducation()">＋ 新增學歷</button><p class="hint" id="eduHint"></p></div>
+<div class="section"><h3>工作經歷</h3><div id="workList"></div><button class="btn soft" onclick="addWork()">＋ 新增工作經歷</button><p class="hint" id="workHint"></p></div>
+<div class="actions"><button class="btn primary" onclick="saveEducationWork()">暫存學歷與工作經歷</button></div>`}
+function renderEdu(p){document.getElementById('eduList').innerHTML='';(p.education||[]).forEach((e,i)=>addEducation(e));updateEduHint()}
+function addEducation(e={}){const list=document.getElementById('eduList');if(!list)return;if(list.children.length>=3){alert('學歷最多三筆');return}const i=list.children.length;const div=document.createElement('div');div.className='record';div.innerHTML=`<div class="recordhead"><b>學歷 ${i+1}</b><button class="btn danger small" onclick="this.closest('.record').remove();updateEduHint()">移除此筆</button></div><div class="grid">${selectField('學制','',['請選擇','碩士班','一般大學','二技','四技','五專','二專'],e.system||'請選擇',true)}<div class="field"><label>學位（自動帶入）</label><input class="degree" readonly value="${esc(e.degree||'')}"></div><div class="field"><label>學校 <span class="req">*</span></label><input class="school" value="${esc(e.school||'')}" required></div><div class="field"><label>科系 <span class="req">*</span></label><input class="department" value="${esc(e.department||'')}" required></div><div class="field"><label>入學年月 <span class="req">*</span></label><input class="start" type="month" value="${esc(e.start||'')}" required></div><div class="field"><label>畢業年月</label><input class="end" type="month" value="${esc(e.end||'')}"></div><div class="field"><label>就讀狀態 <span class="req">*</span></label><select class="state"><option ${e.state==='畢業'?'selected':''}>畢業</option><option ${e.state==='肄業'?'selected':''}>肄業</option><option ${e.state==='就讀中'?'selected':''}>就讀中</option></select></div></div>`;
+const sel=div.querySelector('select');sel.addEventListener('change',()=>{const map={'碩士班':'碩士','一般大學':'學士','二技':'學士','四技':'學士','五專':'副學士','二專':'副學士'};div.querySelector('.degree').value=map[sel.value]||''});list.appendChild(div);updateEduHint()}
+function updateEduHint(){const n=document.querySelectorAll('#eduList .record').length;const h=document.getElementById('eduHint');if(h)h.textContent=`目前 ${n}／3 筆`}
+function renderWork(p){document.getElementById('workList').innerHTML='';(p.work||[]).forEach(w=>addWork(w));updateWorkHint()}
+function addWork(w={}){const list=document.getElementById('workList');if(!list)return;const div=document.createElement('div');div.className='record';div.innerHTML=`<div class="recordhead"><b>工作經歷 ${list.children.length+1}</b><button class="btn danger small" onclick="this.closest('.record').remove();renumberWork()">移除此筆</button></div><div class="grid"><div class="field"><label>服務機構 <span class="req">*</span></label><input class="institution" value="${esc(w.institution||'')}" required></div><div class="field"><label>單位／部門 <span class="req">*</span></label><input class="department" value="${esc(w.department||'')}" required></div><div class="field"><label>職稱 <span class="req">*</span></label><input class="title" value="${esc(w.title||'')}" required></div><div class="field"><label>到職日期 <span class="req">*</span></label><input class="start" type="date" value="${esc(w.start||'')}" required></div><div class="field"><label>離職日期（現職請留白）</label><input class="end" type="date" value="${esc(w.end||'')}"></div></div>`;list.appendChild(div);updateWorkHint()}
+function renumberWork(){document.querySelectorAll('#workList .record').forEach((x,i)=>x.querySelector('b').textContent='工作經歷 '+(i+1));updateWorkHint()}
+function updateWorkHint(){const h=document.getElementById('workHint');if(h)h.textContent=`目前 ${document.querySelectorAll('#workList .record').length} 筆；目前本院年資需有且僅有一筆結束日期空白的本院紀錄。`}
+function saveEducationWork(){const p=person(),edu=[...document.querySelectorAll('#eduList .record')],work=[...document.querySelectorAll('#workList .record')];let errors=[];
+const education=edu.map((r,i)=>{const q=s=>r.querySelector(s)?.value.trim()||'';if(!q('select')||q('select')==='請選擇'||!q('.school')||!q('.department')||!q('.start'))errors.push(`學歷${i+1}尚未填完整`);return {system:q('select'),degree:q('.degree'),school:q('.school'),department:q('.department'),start:q('.start'),end:q('.end'),state:q('.state')}});
+const works=work.map((r,i)=>{const q=s=>r.querySelector(s)?.value.trim()||'';if(!q('.institution')||!q('.department')||!q('.title')||!q('.start'))errors.push(`工作經歷${i+1}尚未填完整`);if(q('.end')&&q('.end')<q('.start'))errors.push(`工作經歷${i+1}離職日期早於到職日期`);return {institution:q('.institution'),department:q('.department'),title:q('.title'),start:q('.start'),end:q('.end')}});
+if(!works.length)errors.push('至少需新增一筆工作經歷，才能計算年資');if(works.filter(w=>!w.end&&(w.institution||'').includes('佳里奇美醫院')).length!==1)errors.push('請確認本院工作經歷恰有一筆現職紀錄（離職日期留白），才能計算本院年資');if(errors.length){alert('請修正以下資料：\\n'+errors.join('\\n'));return}p.education=education;p.work=works;persist();log('更新學歷與工作經歷',p.id);alert('學歷及工作經歷已暫存。');draw()}
+function certHTML(p){return `<h2>證照與個人專長</h2><p class="muted">選擇「已取得」後，必須填寫取得日期及有效期限；選擇「尚未取得」不需填寫日期。</p>
+<div class="grid">${field('護理師證書字號','licenseNo',p.nurseLicense?.number||'','text',true)}${field('護理師證書取得日期','licenseDate',p.nurseLicense?.date||'','date',true)}</div>
+<div class="section"><h3>ACLS</h3>${selectField('取得狀態','aclsStatus',['尚未取得','已取得'],p.acls?.status||'尚未取得',true,"toggleCertFields('acls')")}<div id="aclsDates" class="grid ${p.acls?.status==='已取得'?'':'hidden'}">${field('取得日期','aclsStart',p.acls?.start||'','date',true)}${field('有效期限至','aclsEnd',p.acls?.end||'','date',true)}</div></div>
+<div class="section"><h3>臨床教師</h3>${selectField('取得狀態','teacherStatus',['尚未取得','已取得'],p.teacher?.status||'尚未取得',true,"toggleCertFields('teacher')")}<div id="teacherDates" class="grid ${p.teacher?.status==='已取得'?'':'hidden'}">${field('取得日期','teacherStart',p.teacher?.start||'','date',true)}${field('有效期限至','teacherEnd',p.teacher?.end||'','date',true)}</div></div>
+<div class="section"><h3>其他證照</h3><div id="otherCerts"></div><button class="btn soft" onclick="addOtherCert()">＋ 新增其他證照</button></div>
+<div class="section"><h3>個人專長</h3><p class="hint">自由輸入，可新增多項。</p><div id="skills"></div><button class="btn soft" onclick="addSkill()">＋ 新增個人專長</button></div>
+<div class="actions"><button class="btn primary" onclick="saveCerts()">暫存證照與專長</button></div>`}
+function toggleCertFields(which){document.getElementById(which+'Dates').classList.toggle('hidden',document.getElementById(which==='acls'?'aclsStatus':'teacherStatus').value!=='已取得')}
+function renderOtherCerts(p){document.getElementById('otherCerts').innerHTML='';(p.otherCerts||[]).forEach(c=>addOtherCert(c))}
+function addOtherCert(c={}){const list=document.getElementById('otherCerts');if(!list)return;const d=document.createElement('div');d.className='record';d.innerHTML=`<div class="recordhead"><b>其他證照</b><button class="btn danger small" onclick="this.closest('.record').remove()">移除</button></div><div class="grid"><div class="field"><label>證照名稱 <span class="req">*</span></label><input class="name" value="${esc(c.name||'')}"></div><div class="field"><label>取得日期</label><input class="date" type="date" value="${esc(c.date||'')}"></div><div class="field"><label>有效期限</label><input class="end" type="date" value="${esc(c.end||'')}"></div><div class="field"><label>證書字號／備註</label><input class="note" value="${esc(c.note||'')}"></div></div>`;list.appendChild(d)}
+function renderSkills(p){document.getElementById('skills').innerHTML='';(p.skills||[]).forEach(s=>addSkill(s))}
+function addSkill(s=''){const list=document.getElementById('skills');if(!list)return;const d=document.createElement('div');d.className='record';d.innerHTML=`<div class="grid"><div class="field"><label>個人專長</label><input class="skill" value="${esc(s)}" placeholder="請自行輸入專長"></div><div style="display:flex;align-items:end"><button class="btn danger small" onclick="this.closest('.record').remove()">移除</button></div></div>`;list.appendChild(d)}
+function saveCerts(){const p=person(),aclsStatus=val('aclsStatus'),teacherStatus=val('teacherStatus');let errors=[];if(!val('licenseNo')||!val('licenseDate'))errors.push('護理師證書字號及取得日期為必填');for(const [name,status,start,end] of [['ACLS',aclsStatus,val('aclsStart'),val('aclsEnd')],['臨床教師',teacherStatus,val('teacherStart'),val('teacherEnd')]])if(status==='已取得'&&(!start||!end||end<start))errors.push(name+'已取得，請填寫正確的取得日期及有效期限');if(errors.length){alert(errors.join('\\n'));return}
+p.nurseLicense={number:val('licenseNo'),date:val('licenseDate')};p.acls={status:aclsStatus,start:aclsStatus==='已取得'?val('aclsStart'):'',end:aclsStatus==='已取得'?val('aclsEnd'):''};p.teacher={status:teacherStatus,start:teacherStatus==='已取得'?val('teacherStart'):'',end:teacherStatus==='已取得'?val('teacherEnd'):''};
+p.otherCerts=[...document.querySelectorAll('#otherCerts .record')].map(r=>({name:r.querySelector('.name').value.trim(),date:r.querySelector('.date').value,end:r.querySelector('.end').value,note:r.querySelector('.note').value.trim()})).filter(x=>x.name);p.skills=[...document.querySelectorAll('#skills .skill')].map(x=>x.value.trim()).filter(Boolean);persist();log('更新證照與專長',p.id);alert('證照與專長已暫存。');draw()}
+function previewPDF(){window.print()}
+function annualHTML(p){return `<h2>年度資料確認</h2><p class="muted">年度確認與平時異動分開記錄。一般資料暫存不會自動完成年度確認。</p><div class="stats"><div class="stat"><b>${p.annual==='已確認'?'已確認':'待確認'}</b><span>2026 年度確認狀態</span></div><div class="stat"><b>1/1–1/31</b><span>示範確認期間</span></div></div><div class="section"><label class="checkline"><input type="checkbox" id="confirmCheck"> 我已檢視個人基本資料、學歷、工作經歷及證照，確認內容正確。</label><div class="actions"><button class="btn primary" onclick="confirmAnnual()">正式確認年度資料</button></div></div>`}
+function confirmAnnual(){const p=person(),errors=[];if(!p.name||!p.level||!p.title||!p.hire)errors.push('基本資料：姓名、層級、職稱及到職日需完整');if(!(p.work||[]).length)errors.push('工作經歷：至少需有一筆工作經歷');(p.work||[]).forEach((w,i)=>{if(!w.institution||!w.department||!w.title||!w.start)errors.push(`工作經歷${i+1}：機構、單位、職稱及到職日期必填`);if(w.end&&w.end<w.start)errors.push(`工作經歷${i+1}：離職日期不可早於到職日期`)});if((p.work||[]).filter(w=>!w.end&&(w.institution||'').includes('佳里奇美醫院')).length!==1)errors.push('工作經歷：本院需恰有一筆現職紀錄（離職日期留白）');if(!p.nurseLicense?.number||!p.nurseLicense?.date)errors.push('護理師證書：證書字號及取得日期必填');for(const [name,c] of [['ACLS',p.acls],['臨床教師',p.teacher]])if(c?.status==='已取得'&&(!c.start||!c.end||c.end<c.start))errors.push(`${name}：已取得時需填寫正確的取得日期及有效期限`);if(errors.length){alert('尚有必填資料未完成：\\n'+errors.join('\\n'));return}if(!document.getElementById('confirmCheck').checked){alert('請先勾選確認聲明。');return}p.annual='已確認';p.annualDate=today();persist();log('年度資料確認',currentId);alert('年度資料確認完成（展示版）。');draw()}
+function rosterHTML(){const y=selectedStatsYear,ps=db.people,yearMov=ps.flatMap(p=>(p.movements||[]).map(m=>({...m,personId:p.id}))).filter(m=>m.date&&new Date(m.date+'T00:00:00').getFullYear()===y);const count=t=>yearMov.filter(m=>m.type===t).length;const yearStart=`${y}-01-01`,yearEnd=`${y}-12-31`;const leavesDuring=ps.filter(p=>(p.movements||[]).some(m=>m.type==='育嬰留停'&&m.date<=yearEnd&&(m.end||'9999-12-31')>=yearStart));const leavesAtEnd=ps.filter(p=>(p.movements||[]).some(m=>m.type==='育嬰留停'&&m.date<=yearEnd&&(m.end||'9999-12-31')>=yearEnd));const active=ps.filter(p=>employedAtYearEnd(p,yearEnd));const levelCounts=['N','N1','N2','N3','N4'].map(l=>[l,ps.filter(p=>p.level===l&&p.status!=='離職'&&p.status!=='調出').length]);const teachPeople=ps.filter(p=>p.teacher?.status==='已取得'),aclsPeople=ps.filter(p=>p.acls?.status==='已取得');const teach=teachPeople.length,acls=aclsPeople.length;const validTeach=teachPeople.filter(p=>certValidAt(p.teacher,today())).length,validAcls=aclsPeople.filter(p=>certValidAt(p.acls,today())).length;const expTeach=teachPeople.filter(p=>expiresInFollowingYear(p.teacher,y)),expAcls=aclsPeople.filter(p=>expiresInFollowingYear(p.acls,y));
+return `<h2>人力管理總覽</h2><p class="muted">管理者專用：本頁只呈現年度人力狀況、臨床教師與 ACLS 資格及到期名單、各層級分布與人員清冊。管理者不需進入或修改同仁的個人基本資料。</p><div class="field" style="max-width:180px"><label>統計年度</label><select id="statsYear" onchange="selectedStatsYear=Number(this.value);draw()">${[y-1,y,y+1].map(n=>`<option ${n===y?'selected':''}>${n}</option>`).join('')}</select></div>
+<h3 class="section">年度人力概況</h3><div class="stats"><div class="stat"><b>${active.length}</b><span>年度底在職（含育嬰留停）</span></div><div class="stat"><b>${count('離職')}</b><span>年度離職</span></div><div class="stat"><b>${count('新進')}</b><span>年度新進</span></div><div class="stat"><b>${count('調入')}／${count('調出')}</b><span>年度調入／調出</span></div><div class="stat"><b>${leavesAtEnd.length}</b><span>年底育嬰留停</span></div><div class="stat"><b>${leavesDuring.length}</b><span>年度曾育嬰留停人數</span></div></div>
+<h3 class="section">臨床教師資格統計</h3><div class="stats"><div class="stat"><b>${teach} 人</b><span>已取得資格人數（含過期）</span></div><div class="stat"><b>${validTeach} 人</b><span>目前有效資格人數</span></div><div class="stat"><b>${expTeach.length} 人</b><span>${y+1} 年到期人數</span></div></div><b>臨床教師已取得資格名單</b>${expiryTable(teachPeople,'teacher','臨床教師',y)}
+<h3 class="section">ACLS 資格統計</h3><div class="stats"><div class="stat"><b>${acls} 人</b><span>已取得資格人數（含過期）</span></div><div class="stat"><b>${validAcls} 人</b><span>目前有效資格人數</span></div><div class="stat"><b>${expAcls.length} 人</b><span>${y+1} 年到期人數</span></div></div><b>ACLS 已取得資格名單</b>${expiryTable(aclsPeople,'acls','ACLS',y)}
+<h3 class="section">各層級人員分布</h3>${levelCounts.map(([l,n])=>`<div class="barrow"><b>${l}</b><div class="bar"><i style="width:${ps.length?n/ps.length*100:0}%"></i></div><span>${n} 人</span></div>`).join('')}
+<h3 class="section">人員清冊（僅供人力盤點）</h3><p class="muted">依原規劃顯示人事號、姓名、層級、職稱、到職日及人員狀態；可依人事號、姓名或層級查詢。</p><div class="grid"><div class="field"><label>搜尋人事號／姓名</label><input id="rosterSearch" placeholder="輸入人事號或姓名" oninput="filterRoster()"></div><div class="field"><label>層級篩選</label><select id="rosterLevel" onchange="filterRoster()"><option value="">全部層級</option>${['N','N1','N2','N3','N4'].map(l=>`<option>${l}</option>`).join('')}</select></div></div><div id="rosterTable">${rosterTable(ps)}</div>`}
+function expiresInFollowingYear(c,year){return !!(c&&c.end&&/^\d{4}-\d{2}-\d{2}$/.test(c.end)&&Number(c.end.slice(0,4))===year+1)}
+function isCertificateExpired(c){return !!(c&&c.end&&/^\d{4}-\d{2}-\d{2}$/.test(c.end)&&c.end<new Date().toISOString().slice(0,10))}
+function expiryTable(arr,key,label,year){return arr.length?`<div class="tablewrap"><table><tr><th>姓名</th><th>資格</th><th>到期日</th></tr>${arr.map(p=>{const cert=p[key],expired=isCertificateExpired(cert),exp=expiresInFollowingYear(cert,year);return `<tr class="${expired?'cert-expired':exp?'cert-expiring':''}"><td>${esc(p.name)}</td><td>${label}</td><td>${esc(cert?.end||'—')}</td></tr>`}).join('')}</table></div>`:'<p class="hint">目前尚無已取得資格者</p>'}
+function rosterTable(ps){return `<div class="tablewrap"><table><tr><th>人事號</th><th>姓名</th><th>層級</th><th>職稱</th><th>到職日</th><th>人員狀態</th></tr>${ps.map(p=>`<tr><td>${esc(p.id)}</td><td>${esc(p.name)}</td><td>${esc(p.level)}</td><td>${esc(p.title)}</td><td>${esc(p.hire||'—')}</td><td>${esc(p.status)}</td></tr>`).join('')}</table></div>`}
+function filterRoster(){const q=val('rosterSearch').toLowerCase(),l=val('rosterLevel');const ps=db.people.filter(p=>(!q||p.id.toLowerCase().includes(q)||p.name.toLowerCase().includes(q))&&(!l||p.level===l));document.getElementById('rosterTable').innerHTML=rosterTable(ps)}
+
+function accountsHTML(){
+ return `<h2>帳號與權限管理</h2><p class="muted">管理者可檢視人員帳號並模擬停用／啟用。正式環境必須由後端驗證身分與權限。</p>
+ <div class="stats"><div class="stat"><b>1</b><span>管理者展示帳號</span></div><div class="stat"><b>${db.people.length}</b><span>一般人員帳號</span></div></div>
+ <div class="tablewrap"><table><tr><th>帳號</th><th>姓名</th><th>角色</th><th>狀態</th><th>操作</th></tr><tr><td>ADMIN</td><td>系統管理者</td><td>管理者</td><td>啟用</td><td>固定展示帳號</td></tr>
+ ${db.people.map(p=>`<tr><td>${esc(p.id)}</td><td>${esc(p.name)}</td><td>一般使用者</td><td>${p.accountDisabled?'停用':'啟用'}</td><td><button class="btn ${p.accountDisabled?'soft':'danger'} small" onclick="toggleAccount('${esc(p.id)}')">${p.accountDisabled?'重新啟用':'停用帳號'}</button></td></tr>`).join('')}</table></div>
+ <p class="hint">展示帳號密碼均為 1234；停用功能僅供介面流程測試，不是正式資安控制。</p>`;
+}
+function toggleAccount(id){const p=db.people.find(x=>x.id===id);if(!p)return;p.accountDisabled=!p.accountDisabled;persist();log((p.accountDisabled?'停用':'啟用')+'帳號',id);draw()}
+function logsHTML(){
+ const logs=(db.logs||[]).slice().reverse();
+ return `<h2>操作紀錄</h2><p class="muted">保留本展示瀏覽器內的資料維護及匯出操作紀錄。</p><div class="tablewrap"><table><tr><th>時間</th><th>操作項目</th><th>人事號／帳號</th></tr>${logs.map(x=>`<tr><td>${esc(new Date(x.time).toLocaleString('zh-TW'))}</td><td>${esc(x.action)}</td><td>${esc(x.id)}</td></tr>`).join('')||'<tr><td colspan="3">目前尚無操作紀錄</td></tr>'}</table></div>`;
+}
+
+function movementHTML(){return `<h2>人員異動管理</h2><p class="muted">新增異動會保留歷史紀錄，不直接刪除人員資料。育嬰留停可設定起訖日期並自動換算年數。</p><div class="grid">${selectField('選擇人員','movePerson',db.people.map(p=>p.id+'｜'+p.name),db.people[0]?.id+'｜'+db.people[0]?.name,true)}${selectField('異動類型','moveType',['新進','調入','調出','離職','育嬰留停'], '新進',true,'syncMovementFields()')}${field('異動／開始日期','moveStart','','date',true)}<div id="moveEndWrap" class="field hidden"><label>預計結束日期</label><input id="moveEnd" type="date" oninput="updateLeaveDuration()"></div><div id="moveUnitWrap" class="field"><label>調入／調出單位</label><input id="moveUnit" placeholder="如適用請填寫"></div></div><div id="leaveDuration" class="stat hidden"><b id="leaveYears">—</b><span>育嬰留停期間（年，小數一位）</span></div><div class="field" style="margin-top:12px"><label>備註</label><textarea id="moveNote" placeholder="請輸入異動說明"></textarea></div><div class="actions"><button class="btn primary" onclick="saveMovement()">新增異動紀錄</button></div><h3 class="section">異動歷史</h3><div class="tablewrap"><table><tr><th>人員</th><th>類型</th><th>開始日期</th><th>結束日期</th><th>期間</th><th>單位／備註</th></tr>${db.people.flatMap(p=>(p.movements||[]).map(m=>`<tr><td>${esc(p.name)}</td><td>${esc(m.type)}</td><td>${esc(m.date)}</td><td>${esc(m.end||'—')}</td><td>${m.type==='育嬰留停'?dateDiffYears(m.date,m.end):'—'}</td><td>${esc(m.unit||m.note||'')}</td></tr>`)).join('')}</table></div>`}
+function syncMovementFields(){const type=document.getElementById('moveType')?.value;if(!type)return;const isLeave=type==='育嬰留停';document.getElementById('moveEndWrap').classList.toggle('hidden',!isLeave);document.getElementById('leaveDuration').classList.toggle('hidden',!isLeave);document.getElementById('moveUnitWrap').classList.toggle('hidden',!['調入','調出'].includes(type));}
+function updateLeaveDuration(){const s=val('moveStart'),e=val('moveEnd');document.getElementById('leaveYears').textContent=dateDiffYears(s,e)}
+function saveMovement(){const id=val('movePerson').split('｜')[0],p=db.people.find(x=>x.id===id),type=val('moveType'),date=val('moveStart'),end=val('moveEnd');if(!p||!date){alert('請選擇人員並填寫異動／開始日期。');return}if(type==='育嬰留停'&&(!end||end<date)){alert('育嬰留停請填寫正確的起訖日期。');return}const m={type,date,end:type==='育嬰留停'?end:'',unit:val('moveUnit'),note:val('moveNote')};p.movements=p.movements||[];p.movements.push(m);if(type==='離職'||type==='調出')p.status=type;if(type==='育嬰留停')p.status='育嬰留停';if(type==='新進'||type==='調入')p.status=type==='調入'?'調入':'在職';persist();log('新增人員異動',id);alert('異動紀錄已新增。');draw()}
+function progressHTML(){const total=db.people.length,done=db.people.filter(p=>p.annual==='已確認').length;return `<h2>年度確認進度</h2><p class="muted">管理者追蹤每位人員年度資料確認狀態。</p><div class="stats"><div class="stat"><b>${done}/${total}</b><span>已完成確認</span></div><div class="stat"><b>${total?Math.round(done/total*100):0}%</b><span>完成率</span></div></div><div class="tablewrap"><table><tr><th>人事號</th><th>姓名</th><th>層級</th><th>確認狀態</th><th>確認日期</th></tr>${db.people.map(p=>`<tr><td>${esc(p.id)}</td><td>${esc(p.name)}</td><td>${esc(p.level)}</td><td>${esc(p.annual)}</td><td>${esc(p.annualDate||'—')}</td></tr>`).join('')}</table></div>`}
+function exportHTML(){return `<h2>Excel／清冊匯出</h2><p class="muted">匯出所有人員已填寫欄位；每位人員一列，學歷、工作經歷、證照、專長及異動紀錄展開為多組欄位。空白欄位保留，方便資料完整性檢查。</p><div class="stats"><div class="stat"><b>${db.people.length}</b><span>匯出人數</span></div><div class="stat"><b>單一工作表</b><span>每人一列</span></div><div class="stat"><b>完整欄位</b><span>含多筆經歷與異動</span></div></div><button class="btn primary" onclick="exportExcel()">下載完整 Excel 清冊</button><p class="hint" style="margin-top:12px">若瀏覽器無法載入 Excel 元件，系統會自動改下載 Excel 可開啟的 CSV 檔。</p>`}
+function exportExcel(){const rows=db.people.map(p=>{const o={人事號:p.id,中文姓名:p.name,層級:p.level,職稱:p.title,到職日:p.hire,人員狀態:p.status,聯絡電話:p.phone,電子郵件:p.email,護理學會會員號:p.society,大台南會員號:p.tainan,緊急聯絡人:p.emergencyName,緊急聯絡關係:p.emergencyRelation,緊急聯絡電話:p.emergencyPhone,總年資:fmtYears(totalYears(p)),本院年資:fmtYears(hospitalYears(p)),護理師證書字號:p.nurseLicense?.number,護理師證書取得日:p.nurseLicense?.date,ACLS狀態:p.acls?.status,ACLS取得日:p.acls?.start,ACLS有效期限:p.acls?.end,臨床教師狀態:p.teacher?.status,臨床教師取得日:p.teacher?.start,臨床教師有效期限:p.teacher?.end,年度確認:p.annual,年度確認日期:p.annualDate||'',個人專長:(p.skills||[]).join('；')};(p.education||[]).forEach((e,i)=>{let n=i+1;o['學歷'+n+'學制']=e.system;o['學歷'+n+'學位']=e.degree;o['學歷'+n+'學校']=e.school;o['學歷'+n+'科系']=e.department;o['學歷'+n+'入學年月']=e.start;o['學歷'+n+'畢業年月']=e.end;o['學歷'+n+'狀態']=e.state});(p.work||[]).forEach((w,i)=>{let n=i+1;o['工作經歷'+n+'機構']=w.institution;o['工作經歷'+n+'單位']=w.department;o['工作經歷'+n+'職稱']=w.title;o['工作經歷'+n+'到職日']=w.start;o['工作經歷'+n+'離職日']=w.end});(p.otherCerts||[]).forEach((c,i)=>{let n=i+1;o['其他證照'+n+'名稱']=c.name;o['其他證照'+n+'取得日']=c.date;o['其他證照'+n+'有效期限']=c.end;o['其他證照'+n+'字號備註']=c.note});(p.movements||[]).forEach((m,i)=>{let n=i+1;o['異動'+n+'類型']=m.type;o['異動'+n+'開始日']=m.date;o['異動'+n+'結束日']=m.end;o['異動'+n+'單位']=m.unit;o['異動'+n+'備註']=m.note});return o});
+const headers=[...new Set(rows.flatMap(o=>Object.keys(o)))];
+if(window.XLSX){const ws=XLSX.utils.json_to_sheet(rows,{header:headers});const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'人員完整清冊');XLSX.writeFile(wb,'7B_人員完整資料清冊.xlsx')}
+else{const csv='\\ufeff'+[headers,...rows.map(o=>headers.map(h=>o[h]??''))].map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\\r\\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='7B_人員完整資料清冊.csv';a.click()}
+log('匯出完整人員清冊','ADMIN')}
+function log(action,id){db.logs=db.logs||[];db.logs.push({time:new Date().toISOString(),action,id});persist()}
+draw();
+</script>
+</body></html>
